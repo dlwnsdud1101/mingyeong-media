@@ -1,0 +1,61 @@
+name: instagram-reels
+on:
+  schedule:
+    - cron: "45 23 * * *"   # en  한국 09:00 무렵
+    - cron: "45 10 * * *"   # kr, jp 한국 20:00 무렵
+    - cron: "45 11 * * *"   # tw 한국 21:00 무렵
+    - cron: "0 3 * * 1"     # 매주 월요일 토큰 갱신
+  workflow_dispatch:
+    inputs:
+      account: { description: "kr / jp / tw / en", required: true }
+      dry_run: { description: "1이면 계정 확인만", default: "1" }
+permissions:
+  contents: write
+concurrency: { group: ig-post, cancel-in-progress: false }
+jobs:
+  post:
+    if: github.event.schedule != '0 3 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: pick accounts
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "45 23 * * *") echo "list=en" >> $GITHUB_OUTPUT ;;
+            "45 10 * * *") echo "list=kr jp" >> $GITHUB_OUTPUT ;;
+            "45 11 * * *") echo "list=tw" >> $GITHUB_OUTPUT ;;
+            *) echo "list=${{ github.event.inputs.account }}" >> $GITHUB_OUTPUT ;;
+          esac
+      - name: post
+        env:
+          IG_TOKEN_KR: ${{ secrets.IG_TOKEN_KR }}
+          IG_TOKEN_JP: ${{ secrets.IG_TOKEN_JP }}
+          IG_TOKEN_TW: ${{ secrets.IG_TOKEN_TW }}
+          IG_TOKEN_EN: ${{ secrets.IG_TOKEN_EN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
+        run: |
+          fail=0
+          for a in ${{ steps.pick.outputs.list }}; do python ig/post.py $a || fail=1; done
+          git config user.name "ig-bot"; git config user.email "ig-bot@users.noreply.github.com"
+          git add ig/*/next.txt 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "ig: 게시 진행 기록" && git pull --rebase && git push)
+          exit $fail
+  refresh:
+    if: github.event.schedule == '0 3 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: refresh tokens
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          IG_TOKEN_KR: ${{ secrets.IG_TOKEN_KR }}
+          IG_TOKEN_JP: ${{ secrets.IG_TOKEN_JP }}
+          IG_TOKEN_TW: ${{ secrets.IG_TOKEN_TW }}
+          IG_TOKEN_EN: ${{ secrets.IG_TOKEN_EN }}
+        run: |
+          [ -z "$GH_TOKEN" ] && { echo "GH_PAT 없음, 건너뜀"; exit 0; }
+          for a in kr jp tw en; do
+            v=IG_TOKEN_$(echo $a | tr a-z A-Z); [ -z "${!v}" ] && continue
+            n=$(python ig/refresh.py $a) && gh secret set IG_TOKEN_$(echo $a | tr a-z A-Z) --body "$n" --repo ${{ github.repository }} && echo "$a 갱신"
+          done
