@@ -3,10 +3,12 @@
 import json, os, sys, time, urllib.parse, urllib.request
 
 ACC = sys.argv[1]
-BASE = "https://graph.instagram.com"
 RAW = "https://raw.githubusercontent.com/" + os.environ.get("GITHUB_REPOSITORY", "dlwnsdud1101/mingyeong-media") + "/main/"
 TOKEN = os.environ.get("IG_TOKEN_" + ACC.upper(), "")
 DRY = os.environ.get("DRY_RUN") == "1"
+IG_IDS = {"kr": "17841458801180522", "jp": "17841452187040049", "tw": "17841429960065952", "en": "17841455837722812"}
+# IGAA… = 인스타 로그인 토큰(graph.instagram.com), EAA… = 페이스북 계열 토큰(graph.facebook.com)
+BASE = "https://graph.facebook.com/v23.0" if TOKEN.startswith("EAA") else "https://graph.instagram.com"
 
 def call(method, path, **params):
     params["access_token"] = TOKEN
@@ -35,7 +37,11 @@ if not DRY:
     kst = datetime.datetime.utcnow() + datetime.timedelta(hours=9)
     if kst.date() < datetime.date(2026, 12, 7) and os.environ.get("FORCE") != "1":
         print("12/7 전이라 건너뜀"); sys.exit(0)
-me = call("GET", "me", fields="user_id,username")
+if BASE.startswith("https://graph.facebook.com"):
+    me = call("GET", IG_IDS[ACC], fields="username")
+    me["user_id"] = IG_IDS[ACC]
+else:
+    me = call("GET", "me", fields="user_id,username")
 print("계정:", me.get("username"), "| 올릴 편:", i, item["video"])
 if DRY:
     sys.exit(0)
