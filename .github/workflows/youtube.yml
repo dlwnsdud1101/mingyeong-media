@@ -1,0 +1,36 @@
+name: youtube-upload
+on:
+  workflow_dispatch:
+    inputs:
+      channels: { description: "kr jp tw en es vi th 중 공백으로", required: true, default: "kr" }
+      dry_run: { description: "1이면 채널 확인과 목록만", default: "1" }
+      limit: { description: "채널당 최대 편수", default: "50" }
+permissions:
+  contents: write
+concurrency: { group: yt-upload, cancel-in-progress: false }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_KR: ${{ secrets.YT_REFRESH_KR }}
+          YT_REFRESH_JP: ${{ secrets.YT_REFRESH_JP }}
+          YT_REFRESH_TW: ${{ secrets.YT_REFRESH_TW }}
+          YT_REFRESH_EN: ${{ secrets.YT_REFRESH_EN }}
+          YT_REFRESH_ES: ${{ secrets.YT_REFRESH_ES }}
+          YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
+          YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: |
+          fail=0
+          for c in ${{ github.event.inputs.channels }}; do python yt/upload.py $c || fail=1; done
+          git config user.name "yt-bot"; git config user.email "yt-bot@users.noreply.github.com"
+          git add yt/*/done.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "yt: 업로드 기록" && git pull --rebase && git push)
+          exit $fail
