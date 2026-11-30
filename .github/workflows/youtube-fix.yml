@@ -1,0 +1,25 @@
+name: youtube-fix-text
+on:
+  workflow_dispatch:
+    inputs:
+      channel: { description: "kr jp tw en es vi th 중 하나", required: true }
+      find: { description: "찾을 글자", required: true }
+      replace: { description: "바꿀 글자", required: true }
+      dry_run: { description: "1이면 찾기만", default: "1" }
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_KR: ${{ secrets.YT_REFRESH_KR }}
+          YT_REFRESH_JP: ${{ secrets.YT_REFRESH_JP }}
+          YT_REFRESH_TW: ${{ secrets.YT_REFRESH_TW }}
+          YT_REFRESH_EN: ${{ secrets.YT_REFRESH_EN }}
+          YT_REFRESH_ES: ${{ secrets.YT_REFRESH_ES }}
+          YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
+          YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: python yt/fix.py "${{ github.event.inputs.channel }}" "${{ github.event.inputs.find }}" "${{ github.event.inputs.replace }}"
