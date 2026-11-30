@@ -1,0 +1,21 @@
+name: youtube-list
+on:
+  workflow_dispatch:
+    inputs:
+      channels: { description: "채널들", default: "kr jp tw" }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_KR: ${{ secrets.YT_REFRESH_KR }}
+          YT_REFRESH_JP: ${{ secrets.YT_REFRESH_JP }}
+          YT_REFRESH_TW: ${{ secrets.YT_REFRESH_TW }}
+          YT_REFRESH_EN: ${{ secrets.YT_REFRESH_EN }}
+          YT_REFRESH_ES: ${{ secrets.YT_REFRESH_ES }}
+          YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
+          YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
+        run: python yt/list.py ${{ github.event.inputs.channels }}
