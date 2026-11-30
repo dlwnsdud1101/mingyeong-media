@@ -45,7 +45,7 @@ if DRY:
 for q in todo:
     meta = {"snippet": {"title": q["title"], "description": q.get("description", ""),
                         "tags": q.get("tags", []), "categoryId": q.get("categoryId", "27"),
-                        "defaultLanguage": q.get("lang"), "defaultAudioLanguage": q.get("lang")},
+                        **({"defaultLanguage": q["lang"], "defaultAudioLanguage": q["lang"]} if q.get("lang") else {})},
             "status": {"privacyStatus": "private", "publishAt": q["publishAt"],
                        "selfDeclaredMadeForKids": False}}
     data = open(q["video"], "rb").read()
