@@ -48,6 +48,11 @@ for q in todo:
                         **({"defaultLanguage": q["lang"], "defaultAudioLanguage": q["lang"]} if q.get("lang") else {})},
             "status": {"privacyStatus": "private", "publishAt": q["publishAt"],
                        "selfDeclaredMadeForKids": False}}
+    if not os.path.exists(q["video"]):
+        import glob
+        with open(q["video"], "wb") as w:
+            for part in sorted(glob.glob(q["video"] + ".p*")):
+                w.write(open(part, "rb").read())
     data = open(q["video"], "rb").read()
     st, hd, _ = post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
                      None, {**AUTH, "Content-Type": "application/json; charset=UTF-8",
@@ -60,6 +65,13 @@ for q in todo:
     if q.get("thumb"):
         post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", None,
              {**AUTH, "Content-Type": "image/jpeg"}, raw=open(q["thumb"], "rb").read())
+    if q.get("playlistName") and not q.get("playlist"):
+        pls = get("https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50").get("items", [])
+        hit = [p for p in pls if q["playlistName"] in p["snippet"]["title"] and ("10" in p["snippet"]["title"] or "강의" in p["snippet"]["title"] or "講" in p["snippet"]["title"] or "課" in p["snippet"]["title"])]
+        hit = hit or [p for p in pls if q["playlistName"] in p["snippet"]["title"]]
+        print("  재생목록 후보:", [p["snippet"]["title"] for p in pls])
+        if hit:
+            q["playlist"] = hit[0]["id"]; print("  재생목록:", hit[0]["snippet"]["title"])
     if q.get("playlist"):
         post("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet", None,
              {**AUTH, "Content-Type": "application/json"},
