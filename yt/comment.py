@@ -46,7 +46,11 @@ def topic(title):
     for key, words, lid in TOPICS:
         if any(w in title for w in words): return key, lid
     return None, None
-longs = {}
+longs, waiting = {}, set()
+for v in vids:
+    if secs(v["contentDetails"]["duration"]) > 180 and v["status"]["privacyStatus"] != "public":
+        k, _ = topic(v["snippet"]["title"])
+        if k: waiting.add(k)
 for v in vids:
     if secs(v["contentDetails"]["duration"]) > 180 and v["status"]["privacyStatus"] == "public":
         k, _ = topic(v["snippet"]["title"])
@@ -61,6 +65,8 @@ for v in vids:
     if v["id"] in done: continue
     if v["status"]["privacyStatus"] != "public": continue
     k, lid = topic(v["snippet"]["title"])
+    if k in waiting and k not in longs:
+        print("  롱폼 공개 뒤로 미룸:", v["id"], v["snippet"]["title"][:30]); continue
     lines = []
     if k in longs: lines.append(TXT[0].format(u="https://youtu.be/" + longs[k]))
     lines.append(TXT[1])
