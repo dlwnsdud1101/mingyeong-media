@@ -1,0 +1,30 @@
+name: youtube-comment
+on:
+  workflow_dispatch:
+    inputs:
+      channels: { description: "채널들", default: "kr" }
+      only: { description: "영상 ID 하나만(비우면 전부)", default: "" }
+      dry_run: { description: "1이면 미리보기만", default: "1" }
+permissions:
+  contents: write
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_KR: ${{ secrets.YT_REFRESH_KR }}
+          YT_REFRESH_JP: ${{ secrets.YT_REFRESH_JP }}
+          YT_REFRESH_TW: ${{ secrets.YT_REFRESH_TW }}
+          YT_REFRESH_EN: ${{ secrets.YT_REFRESH_EN }}
+          YT_REFRESH_ES: ${{ secrets.YT_REFRESH_ES }}
+          YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
+          YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          for c in ${{ github.event.inputs.channels }}; do python yt/comment.py $c "${{ github.event.inputs.only }}" || true; done
+          git config user.name "yt-bot"; git config user.email "yt-bot@users.noreply.github.com"
+          git add yt/*/comments.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "yt: 댓글 기록" && git pull --rebase && git push)
