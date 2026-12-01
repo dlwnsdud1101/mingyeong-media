@@ -67,8 +67,8 @@ for q in todo:
              {**AUTH, "Content-Type": "image/jpeg"}, raw=open(q["thumb"], "rb").read())
     if q.get("playlistName") and not q.get("playlist"):
         pls = get("https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50").get("items", [])
-        hit = [p for p in pls if q["playlistName"] in p["snippet"]["title"] and ("10" in p["snippet"]["title"] or "강의" in p["snippet"]["title"] or "講" in p["snippet"]["title"] or "課" in p["snippet"]["title"])]
-        hit = hit or [p for p in pls if q["playlistName"] in p["snippet"]["title"]]
+        bad = ("쇼츠", "ショート", "短片", "1분", "1分", "一分鐘", "Shorts", "shorts")
+        hit = [p for p in pls if q["playlistName"] in p["snippet"]["title"] and not any(b in p["snippet"]["title"] for b in bad)]
         print("  재생목록 후보:", [p["snippet"]["title"] for p in pls])
         if hit:
             q["playlist"] = hit[0]["id"]; print("  재생목록:", hit[0]["snippet"]["title"])
