@@ -1,5 +1,7 @@
 name: youtube-comment
 on:
+  schedule:
+    - cron: "30 12 * * *"
   workflow_dispatch:
     inputs:
       channels: { description: "채널들", default: "kr" }
@@ -22,9 +24,9 @@ jobs:
           YT_REFRESH_ES: ${{ secrets.YT_REFRESH_ES }}
           YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
           YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
-          DRY_RUN: ${{ github.event.inputs.dry_run }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
         run: |
-          for c in ${{ github.event.inputs.channels }}; do python yt/comment.py $c "${{ github.event.inputs.only }}" || true; done
+          for c in ${{ github.event.inputs.channels || 'kr jp tw en es vi th' }}; do python yt/comment.py $c "${{ github.event.inputs.only }}" || true; done
           git config user.name "yt-bot"; git config user.email "yt-bot@users.noreply.github.com"
           git add yt/*/comments.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "yt: 댓글 기록" && git pull --rebase && git push)
