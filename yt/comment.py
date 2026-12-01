@@ -12,6 +12,7 @@ TOPICS = [
     ("jae", ["재성", "財星", "Wealth Star"], "caixing"),
     ("fate", ["운명의비밀", "운명의 비밀", "運命の秘密", "命運的祕密", "Secret of Destiny", "born to be king"], None),
     ("gaeun", ["개운", "開運"], None),
+    ("tti", ["2027년 운세", "2027년운세", "2027年運勢", "2027運勢", "2027 운세"], "sewoon"),
 ]
 TXT = {
  "ko": ("더 자세한 10분 강의 → {u}", "내 사주 무료로 보기 → https://myeonggyeong.com/ko", "강의 글로 읽기 → {u}"),

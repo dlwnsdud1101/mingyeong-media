@@ -72,6 +72,11 @@ for q in todo:
         print("  재생목록 후보:", [p["snippet"]["title"] for p in pls])
         if hit:
             q["playlist"] = hit[0]["id"]; print("  재생목록:", hit[0]["snippet"]["title"])
+    if q.get("playlistAny") and not q.get("playlist"):
+        pls = get("https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50").get("items", [])
+        hit = [p for p in pls if q["playlistAny"] in p["snippet"]["title"]]
+        if hit: q["playlist"] = hit[0]["id"]; print("  재생목록:", hit[0]["snippet"]["title"])
+        else: print("  재생목록 없음:", q["playlistAny"], [p["snippet"]["title"] for p in pls])
     if q.get("playlist"):
         post("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet", None,
              {**AUTH, "Content-Type": "application/json"},
