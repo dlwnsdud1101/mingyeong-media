@@ -48,7 +48,7 @@ def topic(title):
     return None, None
 longs = {}
 for v in vids:
-    if secs(v["contentDetails"]["duration"]) > 180:
+    if secs(v["contentDetails"]["duration"]) > 180 and v["status"]["privacyStatus"] == "public":
         k, _ = topic(v["snippet"]["title"])
         if k and k not in longs: longs[k] = v["id"]
 print("롱폼 연결:", longs)
@@ -59,11 +59,12 @@ for v in vids:
     if secs(v["contentDetails"]["duration"]) > 180: continue
     if ONLY and v["id"] != ONLY: continue
     if v["id"] in done: continue
+    if v["status"]["privacyStatus"] != "public": continue
     k, lid = topic(v["snippet"]["title"])
     lines = []
     if k in longs: lines.append(TXT[0].format(u="https://youtu.be/" + longs[k]))
     lines.append(TXT[1])
-    lines.append(TXT[2].format(u=f"https://myeonggyeong.com/{LANG}/lectures" + (f"/{lid}" if lid else "")))
+    if LANG in ("ko", "ja", "zh-tw", "en"): lines.append(TXT[2].format(u=f"https://myeonggyeong.com/{LANG}/lectures" + (f"/{lid}" if lid else "")))
     text = "\n".join(lines)
     print("---", v["id"], v["status"]["privacyStatus"], v["snippet"]["title"][:40]); print(text)
     n += 1
