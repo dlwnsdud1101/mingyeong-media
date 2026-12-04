@@ -1,0 +1,23 @@
+name: youtube-retitle-2027
+on:
+  workflow_dispatch:
+    inputs:
+      channels: { description: "kr jp tw", default: "kr jp tw" }
+      dry_run: { description: "1이면 찾기만", default: "1" }
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_KR: ${{ secrets.YT_REFRESH_KR }}
+          YT_REFRESH_JP: ${{ secrets.YT_REFRESH_JP }}
+          YT_REFRESH_TW: ${{ secrets.YT_REFRESH_TW }}
+          YT_REFRESH_EN: ${{ secrets.YT_REFRESH_EN }}
+          YT_REFRESH_ES: ${{ secrets.YT_REFRESH_ES }}
+          YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
+          YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: for c in ${{ github.event.inputs.channels }}; do python yt/retitle2027.py $c; done
