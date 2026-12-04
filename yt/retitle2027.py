@@ -13,9 +13,11 @@ H = {"Authorization": "Bearer " + tok}; API = "https://www.googleapis.com/youtub
 RULE = {"kr": (r"(?<!#)2027년(?! 정미년)", "2027년 정미년", "정미"),
         "jp": (r"(?<!#)2027年(?!丁未)", "2027年丁未年", "丁未"),
         "tw": (r"(?<![#\d])2027年", "2027丁未年", "丁未")}[CH]
+ADD = {"kr": " 2027년 정미년", "jp": "の2027年丁未年", "tw": "，2027丁未年"}[CH]
 def fix(t):
-    if RULE[2] in t or not re.search(RULE[0], t): return None
-    t = re.sub(RULE[0], RULE[1], t, count=1)
+    if RULE[2] in t or "#2027" not in t: return None
+    if re.search(RULE[0], t): t = re.sub(RULE[0], RULE[1], t, count=1)
+    else: j = t.index(" #"); t = t[:j] + ADD + t[j:]
     while len(t) > 100 and "#" in t: t = t[:t.rfind("#")].rstrip()
     return t
 up = req("GET", API + "channels?part=contentDetails&mine=true", headers=H)["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
