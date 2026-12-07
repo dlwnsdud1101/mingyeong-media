@@ -1,0 +1,10 @@
+{
+ "hatena_id": "myeonggyeong",
+ "blog_id": "myeonggyeong.hatenablog.com",
+ "note_user": "myeonggyeong",
+ "cutoff": "2026-12-07T00:00:00+09:00",
+ "queue_start": "2026-12-07T09:00:00+09:00",
+ "slots": [9, 13, 19, 22],
+ "default_tags": ["四柱推命", "占い", "命式", "日干", "古典"],
+ "skip": []
+}

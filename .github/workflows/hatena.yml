@@ -1,0 +1,32 @@
+name: hatena-sync
+on:
+  schedule:
+    - cron: "40 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: "1이면 목록과 예약 시각만", default: "1" }
+      limit: { description: "최대 편수", default: "100" }
+      only: { description: "note key 하나만(비우면 전부)", default: "" }
+permissions:
+  contents: write
+concurrency: { group: hatena-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: sync
+        env:
+          HATENA_API_KEY: ${{ secrets.HATENA_API_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
+          LIMIT: ${{ github.event.inputs.limit || '100' }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          if [ -z "$HATENA_API_KEY" ] && [ "$DRY_RUN" != "1" ]; then echo "HATENA_API_KEY 없음, 건너뜀"; exit 0; fi
+          fail=0
+          python hatena/sync.py || fail=1
+          git config user.name "hatena-bot"; git config user.email "hatena-bot@users.noreply.github.com"
+          git add hatena/done.json
+          git diff --cached --quiet || (git commit -m "hatena: 올린 기록" && git pull --rebase && git push)
+          exit $fail
