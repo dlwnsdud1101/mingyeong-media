@@ -1,0 +1,16 @@
+name: youtube-retitle-tw-search
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: "1이면 보기만", default: "1" }
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TW: ${{ secrets.YT_REFRESH_TW }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: python yt/retitle_tw_search.py
