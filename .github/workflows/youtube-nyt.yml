@@ -1,0 +1,29 @@
+name: youtube-nyt
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: "1이면 보기만", default: "1" }
+  schedule:
+    - cron: "20 8 * * *"
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: skip if nothing
+        id: chk
+        run: if [ -f yt/nyt/queue.json ]; then echo go=1 >> $GITHUB_OUTPUT; fi
+      - if: steps.chk.outputs.go == '1'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_KR: ${{ secrets.YT_REFRESH_KR }}
+          YT_REFRESH_JP: ${{ secrets.YT_REFRESH_JP }}
+          YT_REFRESH_TW: ${{ secrets.YT_REFRESH_TW }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
+        run: python yt/nyt.py
+      - if: steps.chk.outputs.go == '1'
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A yt; git commit -m "yt: 신년운세 썸네일·제목 진행" || true; git push || true
