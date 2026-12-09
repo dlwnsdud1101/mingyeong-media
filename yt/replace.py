@@ -1,4 +1,4 @@
-# 예약된 비공개 영상을 새 파일로 바꿔 올리기: 옛 영상의 제목·설명·태그·예약시각·재생목록을 그대로 옮기고, 옛 영상은 지운다.
+# 예약된 비공개 영상을 새 파일로 바꿔 올리기: 옛 영상의 제목·설명·태그·예약시각·재생목록을 그대로 옮긴다. 옛 영상은 예약만 풀어 비공개로 남긴다(DELETE_OLD=1이면 지움).
 # yt/<ch>/replace.json: [{"old": "ID", "video": "경로", "thumb": "경로", "desc_sub": [["옛","새"],...]}]
 import json, os, sys, glob, urllib.parse, urllib.request
 CH = sys.argv[1]; DRY = os.environ.get("DRY_RUN", "1") == "1"
@@ -48,6 +48,9 @@ for job in json.load(open(P)):
         except Exception as e: print("썸네일 실패", e)
     for pid in inpl:
         call(A + "playlistItems?part=snippet", json.dumps({"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": new}}}).encode(), J, "POST")
-    call(A + f"videos?id={old}", None, H, "DELETE")
+    if os.environ.get("DELETE_OLD") == "1":
+        call(A + f"videos?id={old}", None, H, "DELETE")
+    else:  # 지우지 않고 예약만 풀어 비공개로 남긴다(되돌릴 수 있음)
+        call(A + "videos?part=status", json.dumps({"id": old, "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}).encode(), J, "PUT")
     done[old] = new; json.dump(done, open(done_p, "w"), indent=1)
     print("바꿈:", old, "→", new, st["publishAt"])
