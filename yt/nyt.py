@@ -51,6 +51,7 @@ try:
             os.remove(j["thumb"])
         q.pop(0); done += 1
         if DRY and done >= 12: break
+        if done >= int(os.environ.get("LIMIT", "30")): break
 except Quota as e:
     print("할당량 끝, 남은", len(q), "편은 다음 실행에:", str(e)[:120])
 if not DRY:
