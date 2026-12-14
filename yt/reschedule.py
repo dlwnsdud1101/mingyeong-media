@@ -24,7 +24,13 @@ for i in range(0, len(ids), 50):
             sched.append(v)
 sched.sort(key=lambda v: v["status"]["publishAt"])
 print(CH, "예약된 영상", len(sched), "편 / 새 시각", len(TIMES), "개")
-for v, t in zip(sched, TIMES):
+if sys.argv[2].startswith("@"):  # @파일: {영상ID: 새 시각} 지도로 바꾸기
+    MAP = json.load(open(sys.argv[2][1:].replace("{ch}", CH)))
+    pairs = [(v, MAP[v["id"]]) for v in sched if v["id"] in MAP]
+    print("  지도에서 찾은 것", len(pairs), "/", len(MAP))
+else:
+    pairs = list(zip(sched, TIMES))
+for v, t in pairs:
     st = v["status"]
     print(" ", st["publishAt"], "→", t, v["snippet"]["title"][:40])
     if DRY: continue
