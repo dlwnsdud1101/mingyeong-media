@@ -33,7 +33,7 @@ for job in json.load(open(P)):
     if DRY: continue
     snip = {k: sn[k] for k in ("title", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage") if k in sn}
     snip["description"] = desc
-    meta = {"snippet": snip, "status": {"privacyStatus": "private", "publishAt": st["publishAt"], "selfDeclaredMadeForKids": False}}
+    meta = {"snippet": snip, "status": {"privacyStatus": "private", "publishAt": job.get("publishAt", st["publishAt"]), "selfDeclaredMadeForKids": False}}
     vp = job["video"]
     if not os.path.exists(vp):
         with open(vp, "wb") as w:
