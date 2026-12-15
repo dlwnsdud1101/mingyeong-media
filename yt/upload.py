@@ -48,23 +48,29 @@ for q in todo:
                         **({"defaultLanguage": q["lang"], "defaultAudioLanguage": q["lang"]} if q.get("lang") else {})},
             "status": {"privacyStatus": "private", "publishAt": q["publishAt"],
                        "selfDeclaredMadeForKids": False}}
-    if not os.path.exists(q["video"]):
+    if q.get("existing"):  # 이미 올라간 영상: 썸네일·재생목록만 마저 처리
+        vid = q["existing"]; print("이미 올림:", vid, q["title"][:40])
+    elif not os.path.exists(q["video"]):
         import glob
         with open(q["video"], "wb") as w:
             for part in sorted(glob.glob(q["video"] + ".p*")):
                 w.write(open(part, "rb").read())
-    data = open(q["video"], "rb").read()
-    st, hd, _ = post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
-                     None, {**AUTH, "Content-Type": "application/json; charset=UTF-8",
-                            "X-Upload-Content-Type": "video/*", "X-Upload-Content-Length": str(len(data))},
-                     raw=json.dumps(meta).encode())
-    loc = hd.get("Location") or hd.get("location")
-    _, _, b = post(loc, None, {**AUTH, "Content-Type": "video/*"}, raw=data)
-    vid = json.loads(b)["id"]
-    print("올림:", vid, q["publishAt"], q["title"][:40])
+    if not q.get("existing"):
+      data = open(q["video"], "rb").read()
+      st, hd, _ = post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+                       None, {**AUTH, "Content-Type": "application/json; charset=UTF-8",
+                              "X-Upload-Content-Type": "video/*", "X-Upload-Content-Length": str(len(data))},
+                       raw=json.dumps(meta).encode())
+      loc = hd.get("Location") or hd.get("location")
+      _, _, b = post(loc, None, {**AUTH, "Content-Type": "video/*"}, raw=data)
+      vid = json.loads(b)["id"]
+      print("올림:", vid, q["publishAt"], q["title"][:40])
     if q.get("thumb"):
-        post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", None,
-             {**AUTH, "Content-Type": "image/jpeg"}, raw=open(q["thumb"], "rb").read())
+        try:
+            post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", None,
+                 {**AUTH, "Content-Type": "image/jpeg"}, raw=open(q["thumb"], "rb").read())
+        except SystemExit as e:
+            print("  썸네일 실패(건너뜀):", str(e)[:120])
     if q.get("playlistName") and not q.get("playlist"):
         pls = get("https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50").get("items", [])
         bad = ("쇼츠", "ショート", "短片", "1분", "1分", "一分鐘", "Shorts", "shorts")
