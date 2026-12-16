@@ -2,6 +2,7 @@
 import json, os, sys, urllib.parse, urllib.request
 CH, FIND, REPL = sys.argv[1], sys.argv[2], sys.argv[3]
 DRY = os.environ.get("DRY_RUN") == "1"
+ONLY = os.environ.get("ONLY_ID", "").strip()  # 넣으면 그 영상 하나만
 def req(method, url, body=None, headers=None):
     r = urllib.request.Request(url, data=body, method=method, headers=headers or {})
     try:
@@ -24,6 +25,7 @@ while True:
 n = 0
 for i in range(0, len(ids), 50):
     for v in req("GET", API + "videos?part=snippet&id=" + ",".join(ids[i:i+50]), headers=H)["items"]:
+        if ONLY and v["id"] != ONLY: continue
         s = v["snippet"]
         if FIND not in s["title"] and FIND not in s.get("description", ""): continue
         n += 1

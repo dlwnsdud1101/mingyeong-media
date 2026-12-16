@@ -6,6 +6,7 @@ on:
       find: { description: "찾을 글자", required: true }
       replace: { description: "바꿀 글자", required: true }
       dry_run: { description: "1이면 찾기만", default: "1" }
+      only_id: { description: "영상 ID(비우면 채널 전체)", default: "" }
 jobs:
   fix:
     runs-on: ubuntu-latest
@@ -22,4 +23,5 @@ jobs:
           YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
           YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
+          ONLY_ID: ${{ github.event.inputs.only_id }}
         run: python yt/fix.py "${{ github.event.inputs.channel }}" "${{ github.event.inputs.find }}" "${{ github.event.inputs.replace }}"
