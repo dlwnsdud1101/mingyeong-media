@@ -18,4 +18,5 @@ jobs:
           YT_REFRESH_ES: ${{ secrets.YT_REFRESH_ES }}
           YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
           YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
+          YT_REFRESH_SIN: ${{ secrets.YT_REFRESH_SIN }}
         run: python yt/list.py ${{ github.event.inputs.channels }}

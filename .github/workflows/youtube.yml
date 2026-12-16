@@ -25,6 +25,7 @@ jobs:
           YT_REFRESH_ES: ${{ secrets.YT_REFRESH_ES }}
           YT_REFRESH_VI: ${{ secrets.YT_REFRESH_VI }}
           YT_REFRESH_TH: ${{ secrets.YT_REFRESH_TH }}
+          YT_REFRESH_SIN: ${{ secrets.YT_REFRESH_SIN }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           LIMIT: ${{ github.event.inputs.limit }}
         run: |

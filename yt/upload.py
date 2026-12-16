@@ -32,6 +32,10 @@ def get(url):
 me = get("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true")
 name = me["items"][0]["snippet"]["title"] if me.get("items") else "?"
 print("채널:", name)
+# 같은 구글 계정에 채널이 여럿이라, 정해 둔 채널이 아니면 멈춘다
+WANT = {"sin": "UCCvrM76a2jLGvMxQIlbjV2w"}.get(CH)   # sin = 신을 철학하다
+if WANT and (not me.get("items") or me["items"][0]["id"] != WANT):
+    raise SystemExit("다른 채널의 토큰이라 올리지 않음: " + name)
 
 qpath, spath = f"yt/{CH}/queue.json", f"yt/{CH}/done.json"
 queue = json.load(open(qpath, encoding="utf-8")) if os.path.exists(qpath) else []
@@ -47,7 +51,8 @@ for q in todo:
                         "tags": q.get("tags", []), "categoryId": q.get("categoryId", "27"),
                         **({"defaultLanguage": q["lang"], "defaultAudioLanguage": q["lang"]} if q.get("lang") else {})},
             "status": {"privacyStatus": "private", "publishAt": q["publishAt"],
-                       "selfDeclaredMadeForKids": False}}
+                       "selfDeclaredMadeForKids": False,
+                       **({"containsSyntheticMedia": q["synthetic"]} if "synthetic" in q else {})}}
     if q.get("existing"):  # 이미 올라간 영상: 썸네일·재생목록만 마저 처리
         vid = q["existing"]; print("이미 올림:", vid, q["title"][:40])
     elif not os.path.exists(q["video"]):
