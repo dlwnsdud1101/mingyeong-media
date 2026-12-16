@@ -1,0 +1,32 @@
+# 신을 철학하다 전용. yt/sin/run.txt를 바꿔 보내면 돈다.
+# 첫 줄이 check면 연결 확인만, upload면 yt/sin/queue.json에서 아직 안 올린 것을 올린다. 결과는 yt/sin/last_run.txt.
+name: youtube-sin
+on:
+  push:
+    branches: [main]
+    paths: ["yt/sin/run.txt"]
+permissions:
+  contents: write
+concurrency: { group: yt-upload, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: yt }
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_SIN: ${{ secrets.YT_REFRESH_SIN }}
+        run: |
+          mode=$(head -n 1 yt/sin/run.txt | tr -d '\r ')
+          if [ "$mode" = "upload" ]; then export DRY_RUN=0; else export DRY_RUN=1; fi
+          set +e
+          python yt/upload.py sin > out.txt 2>&1; code=$?
+          set -e
+          { echo "mode=$mode exit=$code $(date -u +%FT%TZ) ${GITHUB_SHA::7}"; cat out.txt; } | tee yt/sin/last_run.txt
+          git config user.name "yt-bot"; git config user.email "yt-bot@users.noreply.github.com"
+          git add yt/sin/last_run.txt; [ -f yt/sin/done.json ] && git add yt/sin/done.json
+          git commit -q -m "yt: 신을 철학하다 실행 기록"; git pull -q --rebase; git push -q
+          exit $code
