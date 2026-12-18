@@ -92,6 +92,14 @@ for q in todo:
         post("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet", None,
              {**AUTH, "Content-Type": "application/json"},
              raw=json.dumps({"snippet": {"playlistId": q["playlist"], "resourceId": {"kind": "youtube#video", "videoId": vid}}}).encode())
+    if q.get("srt"):   # 자막 파일(신을 철학하다)
+        try:
+            bd = "srtpart7"; md = json.dumps({"snippet": {"videoId": vid, "language": q.get("lang", "ko"), "name": q.get("srtName", "한국어"), "isDraft": False}})
+            body = (f"--{bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{md}\r\n--{bd}\r\nContent-Type: application/octet-stream\r\n\r\n").encode() + open(q["srt"], "rb").read() + f"\r\n--{bd}--\r\n".encode()
+            post("https://www.googleapis.com/upload/youtube/v3/captions?part=snippet&uploadType=multipart", None, {**AUTH, "Content-Type": "multipart/related; boundary=" + bd}, raw=body)
+            print("  자막 올림")
+        except SystemExit as e:
+            print("  자막 실패(건너뜀):", str(e)[:160])
     done[q["video"]] = vid
     json.dump(done, open(spath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     time.sleep(2)
