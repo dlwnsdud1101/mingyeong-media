@@ -48,6 +48,12 @@ for job in json.load(open(P)):
         except Exception as e: print("썸네일 실패", e)
     for pid in inpl:
         call(A + "playlistItems?part=snippet", json.dumps({"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": new}}}).encode(), J, "POST")
+    if job.get("srt"):   # 자막 파일(실패해도 교체는 계속)
+        try:
+            bd = "srtpart7"; md = json.dumps({"snippet": {"videoId": new, "language": job["lang"], "name": job["srtName"], "isDraft": False}})
+            body = (f"--{bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{md}\r\n--{bd}\r\nContent-Type: application/octet-stream\r\n\r\n").encode() + open(job["srt"], "rb").read() + f"\r\n--{bd}--\r\n".encode()
+            call("https://www.googleapis.com/upload/youtube/v3/captions?part=snippet&uploadType=multipart", body, {**H, "Content-Type": "multipart/related; boundary=" + bd}, "POST"); print("  자막 올림")
+        except Exception as e: print("  자막 실패", e)
     if os.environ.get("DELETE_OLD") == "1":
         call(A + f"videos?id={old}", None, H, "DELETE")
     else:  # 지우지 않고 예약만 풀어 비공개로 남긴다(되돌릴 수 있음)
