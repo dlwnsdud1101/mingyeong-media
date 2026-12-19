@@ -17,15 +17,25 @@ A = "https://www.googleapis.com/youtube/v3/"; H = {"Authorization": "Bearer " + 
 J = {**H, "Content-Type": "application/json; charset=UTF-8"}
 done_p = f"yt/{CH}/replace_done.json"; done = json.load(open(done_p)) if os.path.exists(done_p) else {}
 pls = call(A + "playlists?part=snippet&mine=true&maxResults=50", h=H)[2].get("items", [])
-for job in json.load(open(P)):
+MEM = {}
+def members(pid):   # 재생목록 안의 영상 전부(50편이 넘어도)
+    if pid not in MEM:
+        MEM[pid], t = set(), ""
+        while t is not None:
+            r = call(A + f"playlistItems?part=contentDetails&maxResults=50&playlistId={pid}&pageToken={t}", h=H)[2]
+            MEM[pid] |= {i["contentDetails"]["videoId"] for i in r.get("items", [])}; t = r.get("nextPageToken")
+    return MEM[pid]
+for job in json.load(open(P, encoding="utf-8")):
     old = job["old"]
     if old in done: continue
     v = call(A + f"videos?part=snippet,status&id={old}", h=H)[2]["items"]
     if not v: print("없음:", old); continue
     v = v[0]; sn, st = v["snippet"], v["status"]
     if st["privacyStatus"] != "private": print("비공개 아님, 건너뜀:", old); continue
-    inpl = [p["id"] for p in pls if any(i["contentDetails"]["videoId"] == old for i in
-            call(A + f"playlistItems?part=contentDetails&maxResults=50&playlistId={p['id']}", h=H)[2].get("items", []))]
+    inpl = [p["id"] for p in pls if old in members(p["id"])]
+    if not inpl and job.get("playlistAny"):
+        inpl = [p["id"] for p in pls if job["playlistAny"] in p["snippet"]["title"]][:1]
+    print("  재생목록:", [p["snippet"]["title"] for p in pls if p["id"] in inpl] or ["못 찾음"] + [p["snippet"]["title"] for p in pls])
     desc = sn.get("description", "")
     for a, b in job.get("desc_sub", []):
         assert desc.count(a) == 1, (old, a); desc = desc.replace(a, b)
