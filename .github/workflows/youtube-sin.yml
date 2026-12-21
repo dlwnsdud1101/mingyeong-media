@@ -1,5 +1,5 @@
 # 신을 철학하다 전용. yt/sin/run.txt를 바꿔 보내면 돈다.
-# 첫 줄이 check면 연결 확인만, fix면 yt/sin/fix.json대로 제목·설명 글자 바꾸기, upload면 yt/sin/queue.json에서 아직 안 올린 것을 올린다. 결과는 yt/sin/last_run.txt.
+# 첫 줄이 check면 연결 확인만, fix면 yt/sin/fix.json대로 제목·설명 글자 바꾸기, reschedule이면 yt/sin/reschedule.json(영상 ID: 새 UTC 시각)대로 예약 시각 바꾸기, upload면 yt/sin/queue.json에서 아직 안 올린 것을 올린다. 결과는 yt/sin/last_run.txt.
 name: youtube-sin
 on:
   push:
@@ -26,6 +26,8 @@ jobs:
           if [ "$mode" = "fix" ]; then
             # 제목·설명 글자 바꾸기: yt/sin/fix.json {"find","repl","only"(영상 ID)}
             python -c "import json,os,subprocess,sys;j=json.load(open('yt/sin/fix.json',encoding='utf-8'));os.environ['ONLY_ID']=j.get('only','');os.environ['DRY_RUN']='0';sys.exit(subprocess.call([sys.executable,'yt/fix.py','sin',j['find'],j['repl']]))" > out.txt 2>&1; code=$?
+          elif [ "$mode" = "reschedule" ]; then
+            DRY_RUN=0 python yt/reschedule.py sin @yt/sin/reschedule.json > out.txt 2>&1; code=$?
           else
             python yt/upload.py sin > out.txt 2>&1; code=$?
           fi
