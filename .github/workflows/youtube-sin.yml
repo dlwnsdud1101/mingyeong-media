@@ -30,7 +30,7 @@ jobs:
             DRY_RUN=0 python yt/reschedule.py sin @yt/sin/reschedule.json > out.txt 2>&1; code=$?
           elif [ "$mode" = "thumb" ]; then
             # 썸네일만 바꾸기: yt/sin/thumbset.json [{"id","thumb"}]
-            python yt/setthumb.py sin > out.txt 2>&1; code=$?; grep -q "실패" out.txt && code=1
+            python yt/setthumb.py sin > out.txt 2>&1; code=$?; grep -q "실패" out.txt && code=1; git checkout -q -- yt/sin/thumbset.json
           else
             python yt/upload.py sin > out.txt 2>&1; code=$?
           fi
