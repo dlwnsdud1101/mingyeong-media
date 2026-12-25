@@ -1,114 +1,44 @@
 [
  {
-  "old": "bZYo6aPUgLQ",
-  "video": "yt/kr/ttiN_n5-1948-2008v2.mp4",
-  "thumb": "yt/kr/ttiN_n5-1948-2008.jpg"
- },
- {
-  "old": "bHewSTtIddg",
-  "video": "yt/kr/ttiN_m1-1961v2.mp4",
-  "thumb": "yt/kr/ttiN_m1-1961.jpg"
- },
- {
-  "old": "j7oX-ihXB2U",
-  "video": "yt/kr/ttiN_m2-1973v2.mp4",
-  "thumb": "yt/kr/ttiN_m2-1973.jpg"
- },
- {
-  "old": "0QxecGzhrTg",
-  "video": "yt/kr/ttiN_m3-1985v2.mp4",
-  "thumb": "yt/kr/ttiN_m3-1985.jpg"
- },
- {
-  "old": "tFCquOYYok0",
-  "video": "yt/kr/ttiN_m4-1997v2.mp4",
-  "thumb": "yt/kr/ttiN_m4-1997.jpg"
- },
- {
-  "old": "_GviHxHpOR0",
-  "video": "yt/kr/ttiN_m5-1949-2009v2.mp4",
-  "thumb": "yt/kr/ttiN_m5-1949-2009.jpg"
- },
- {
-  "old": "9RufhBxylws",
-  "video": "yt/kr/ttiN_t1-1962v2.mp4",
-  "thumb": "yt/kr/ttiN_t1-1962.jpg"
- },
- {
-  "old": "51XIjEwnl84",
-  "video": "yt/kr/ttiN_t3-1986v2.mp4",
-  "thumb": "yt/kr/ttiN_t3-1986.jpg"
- },
- {
-  "old": "8LwEeYNrgRM",
-  "video": "yt/kr/ttiN_t4-1998v2.mp4",
-  "thumb": "yt/kr/ttiN_t4-1998.jpg"
- },
- {
-  "old": "NaidLEXOqtU",
-  "video": "yt/kr/ttiN_t5-1950-2010v2.mp4",
-  "thumb": "yt/kr/ttiN_t5-1950-2010.jpg"
- },
- {
-  "old": "PEsrTx-sK0s",
-  "video": "yt/kr/hgL2.mp4",
-  "thumb": "yt/kr/hgL2.jpg",
-  "publishAt": "2026-12-15T00:00:00Z"
- },
- {
-  "old": "zYORcRO-I_A",
-  "video": "yt/kr/hgS3_hg2-monk.mp4",
-  "thumb": "yt/kr/hgS3_hg2-monk.jpg"
- },
- {
-  "old": "J8bfRrGh-SA",
-  "video": "yt/kr/hgS3_hg3-bank.mp4",
-  "thumb": "yt/kr/hgS3_hg3-bank.jpg"
- },
- {
-  "old": "YiEg5ssCwQU",
-  "video": "yt/kr/hgS3_hg4-dohwa.mp4",
-  "thumb": "yt/kr/hgS3_hg4-dohwa.jpg"
- },
- {
-  "old": "KUE-b37FZWA",
-  "video": "yt/kr/hgS3_hg5-some.mp4",
-  "thumb": "yt/kr/hgS3_hg5-some.jpg"
- },
- {
-  "old": "0hsn-0hiMPA",
-  "video": "yt/kr/hg6r.mp4",
-  "thumb": "yt/kr/hg6r.jpg"
- },
- {
-  "old": "gyjjY6vKrbE",
-  "video": "yt/kr/dn1r.mp4",
-  "thumb": "yt/kr/dn1r.jpg"
- },
- {
-  "old": "BHy5Qegr4As",
-  "video": "yt/kr/hg5f.mp4",
-  "thumb": "yt/kr/hg5f.jpg"
- },
- {
-  "old": "gyNbmMbCAiI",
-  "video": "yt/kr/hg6f.mp4",
-  "thumb": "yt/kr/hg6f.jpg"
- },
- {
-  "old": "RJk3R-quLjc",
-  "video": "yt/kr/dn1f.mp4",
-  "thumb": "yt/kr/dn1f.jpg"
- },
- {
-  "old": "2T8sJqHwgJk",
-  "video": "yt/kr/donL8.mp4",
-  "thumb": "yt/kr/donL8.jpg",
+  "old": "FHm-FNrXcBQ",
+  "video": "yt/kr/samS2v2.mp4",
+  "thumb": "yt/kr/samS2v2.jpg",
   "desc_sub": [
    [
-    "5:03 정리",
-    "5:03 배달을 열네 번이나 시켰다고요?\n9:19 정리"
+    "내 사주 여덟 글자는",
+    "본편: 삼재에도 잘될 수 있을까? https://youtu.be/HFf_Th2TYAo\n내 사주 여덟 글자는"
    ]
-  ]
+  ],
+  "srt": "yt/kr/samS2.srt",
+  "lang": "ko",
+  "srtName": "한국어"
+ },
+ {
+  "old": "y-iJuIVrjmU",
+  "video": "yt/kr/samS3v2.mp4",
+  "thumb": "yt/kr/samS3v2.jpg",
+  "desc_sub": [
+   [
+    "내 사주 여덟 글자는",
+    "본편: 삼재에도 잘될 수 있을까? https://youtu.be/HFf_Th2TYAo\n내 사주 여덟 글자는"
+   ]
+  ],
+  "srt": "yt/kr/samS3.srt",
+  "lang": "ko",
+  "srtName": "한국어"
+ },
+ {
+  "old": "MXqfZLBdJyY",
+  "video": "yt/kr/samS4v2.mp4",
+  "thumb": "yt/kr/samS4v2.jpg",
+  "desc_sub": [
+   [
+    "내 사주 여덟 글자는",
+    "본편: 삼재에도 잘될 수 있을까? https://youtu.be/HFf_Th2TYAo\n내 사주 여덟 글자는"
+   ]
+  ],
+  "srt": "yt/kr/samS4.srt",
+  "lang": "ko",
+  "srtName": "한국어"
  }
 ]

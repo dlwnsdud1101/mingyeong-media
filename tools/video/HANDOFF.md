@@ -31,7 +31,7 @@
 | render/render_long5.py | 롱폼 렌더러 (카드 가운데 정렬, 따옴표 자막 처리 포함) |
 | render/render.py, long_text.py, short_cards.py, zh_lint.py, thtok.py | 렌더러가 불러 쓰는 모듈 |
 | sprites/sprv3fix | 쇼츠 인물 기본 그림: 가만히, 말하기, 깜빡임 (입·눈만 다르고 몸은 같음) |
-| sprites/expr5orig | 쇼츠 인물 표정 그림: explain, point, smile 등. -a는 입 다문 것, -b는 입 벌린 것 |
+| sprites/expr5orig | 쇼츠 인물 표정 그림: point, smile 등. -a는 입 다문 것, -b는 입 벌린 것 |
 | sprites/sprv3, sprites/sprx | 롱폼 인물 그림 |
 | audio/bgm.mp3, audio/sfx | 배경음악, 효과음 |
 | end/end_n.mp4 | 롱폼 끝에 붙이는 엔딩 |
@@ -74,6 +74,7 @@ python3 -I render/render3.py <script.json> <언어 ko|ja|zh-TW> <voice 폴더> s
    - 원인: 기본 그림 묶음과 표정 그림 묶음은 얼굴 크기·위치가 다르다.
    - 고침: 대본의 face "explain"을 기본 그림(가만히·말하기·깜빡임)으로 바꿔 그린다(BASEFACE 환경변수, 기본값 explain).
    - 사용자는 이정 선생의 기본 얼굴을 원한다. 표정 그림으로 기본 얼굴을 대신하지 말 것.
+   - 2026-12-25: 삼재 쇼츠에서 이 규칙을 어겨 다시 만들었다. ijeong-left-explain-a/b는 지웠다. 말할 때도 들을 때도 기본 얼굴만 쓴다.
    - 서린도 기본 그림 그대로 둔다. 휴대폰 표정을 기본으로 쓰면 영상 내내 휴대폰만 본다.
    - 남는 변화는 대본이 일부러 바꾼 표정뿐이다: point(손가락), 서린 마지막 smile.
 4. 카드 그림 .raw.png
