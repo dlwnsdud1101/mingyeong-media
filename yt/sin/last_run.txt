@@ -1,5 +1,8 @@
-mode=upload exit=0 2026-12-26T00:58:01Z 45ccff2
-채널: 신을 철학하다
-올릴 것: 1
-올림: HRUu33OyHek 2026-12-28T02:45:00Z 사랑하는 사람이 떠났는데, 나는 행복해도 될까? | 새해 아침 돌아온 참
-  자막 올림
+mode=thumb exit=0 2026-12-27T06:45:06Z 576a164
+sin kN92yW3DGnY 성공
+sin yIKYARKrqNE 성공
+sin zG16icj_4_8 성공
+sin eE3xh7RNC40 성공
+sin zia2fk2aOeQ 성공
+sin 65j5rLB8LBM 성공
+sin cnC01E0gqj4 성공
