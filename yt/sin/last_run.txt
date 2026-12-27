@@ -1,7 +1,8 @@
-mode=upload exit=0 2026-12-27T09:48:02Z e5ef6a0
-채널: 신을 철학하다
-올릴 것: 1
-올림: ICvLIa0C_bU 2026-12-31T02:45:00Z 착하게 살면, 복을 받을까? | 착한 일 수첩으로 생각해 보는 복과 사랑
-  자막 올림
-  영상 처리: ICvLIa0C_bU succeeded 40초
-  썸네일 넣음: ICvLIa0C_bU 
+mode=thumb exit=0 2026-12-27T09:51:47Z ac0dd62
+sin kN92yW3DGnY 성공
+sin yIKYARKrqNE 성공
+sin zG16icj_4_8 성공
+sin eE3xh7RNC40 성공
+sin zia2fk2aOeQ 성공
+sin 65j5rLB8LBM 성공
+sin cnC01E0gqj4 성공
