@@ -2,6 +2,7 @@
 # 사용: python yt/upload.py kr   → yt/kr/queue.json 에서 아직 안 올린 항목을 올리고 공개 예약
 # 비밀값: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_<채널> (채널별 로그인 토큰)
 import json, os, sys, time, urllib.parse, urllib.request
+from ready import wait_ready
 
 CH = sys.argv[1]
 DRY = os.environ.get("DRY_RUN") == "1"
@@ -46,6 +47,7 @@ if DRY:
     for q in todo: print(" -", q["publishAt"], q["title"][:40])
     sys.exit(0)
 
+thumbs = []   # 썸네일은 모두 올린 뒤, 영상 처리가 끝난 것을 확인하고 넣는다
 for q in todo:
     meta = {"snippet": {"title": q["title"], "description": q.get("description", ""),
                         "tags": q.get("tags", []), "categoryId": q.get("categoryId", "27"),
@@ -71,11 +73,7 @@ for q in todo:
       vid = json.loads(b)["id"]
       print("올림:", vid, q["publishAt"], q["title"][:40])
     if q.get("thumb"):
-        try:
-            post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", None,
-                 {**AUTH, "Content-Type": "image/jpeg"}, raw=open(q["thumb"], "rb").read())
-        except SystemExit as e:
-            print("  썸네일 실패(건너뜀):", str(e)[:120])
+        thumbs.append((vid, q["thumb"]))
     if q.get("playlistName") and not q.get("playlist"):
         pls = get("https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50").get("items", [])
         bad = ("쇼츠", "ショート", "短片", "1분", "1分", "一分鐘", "Shorts", "shorts")
@@ -103,3 +101,11 @@ for q in todo:
     done[q["video"]] = vid
     json.dump(done, open(spath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     time.sleep(2)
+for vid, th in thumbs:
+    ok = wait_ready(vid, TOKEN)
+    try:
+        post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", None,
+             {**AUTH, "Content-Type": "image/jpeg"}, raw=open(th, "rb").read())
+        print("  썸네일 넣음:", vid, "" if ok else "(처리 확인 전이라 다시 넣어야 할 수 있음)")
+    except (SystemExit, OSError) as e:
+        print("  썸네일 실패(건너뜀):", vid, str(e)[:120])

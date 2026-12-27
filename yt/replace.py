@@ -1,6 +1,7 @@
 # 예약된 비공개 영상을 새 파일로 바꿔 올리기: 옛 영상의 제목·설명·태그·예약시각·재생목록을 그대로 옮긴다. 옛 영상은 예약만 풀어 비공개로 남긴다(DELETE_OLD=1이면 지움).
 # yt/<ch>/replace.json: [{"old": "ID", "video": "경로", "thumb": "경로", "desc_sub": [["옛","새"],...]}]
 import json, os, sys, glob, urllib.parse, urllib.request
+from ready import wait_ready
 CH = sys.argv[1]; DRY = os.environ.get("DRY_RUN", "1") == "1"
 P = f"yt/{CH}/replace.json"
 if not os.path.exists(P): sys.exit(0)
@@ -25,6 +26,7 @@ def members(pid):   # 재생목록 안의 영상 전부(50편이 넘어도)
             r = call(A + f"playlistItems?part=contentDetails&maxResults=50&playlistId={pid}&pageToken={t}", h=H)[2]
             MEM[pid] |= {i["contentDetails"]["videoId"] for i in r.get("items", [])}; t = r.get("nextPageToken")
     return MEM[pid]
+thumbs = []   # 영상 처리가 끝난 뒤에 넣는다
 for job in json.load(open(P, encoding="utf-8")):
     old = job["old"]
     if old in done: continue
@@ -53,9 +55,7 @@ for job in json.load(open(P, encoding="utf-8")):
                     {**J, "X-Upload-Content-Type": "video/*", "X-Upload-Content-Length": str(len(data))}, "POST")
     loc = hd.get("Location") or hd.get("location")
     new = call(loc, data, {**H, "Content-Type": "video/*"}, "PUT")[2]["id"]
-    if job.get("thumb"):
-        try: call(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={new}", open(job["thumb"], "rb").read(), {**H, "Content-Type": "image/jpeg"}, "POST")
-        except Exception as e: print("썸네일 실패", e)
+    if job.get("thumb"): thumbs.append((new, job["thumb"]))
     for pid in inpl:
         call(A + "playlistItems?part=snippet", json.dumps({"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": new}}}).encode(), J, "POST")
     if job.get("srt"):   # 자막 파일(실패해도 교체는 계속)
@@ -70,3 +70,9 @@ for job in json.load(open(P, encoding="utf-8")):
         call(A + "videos?part=status", json.dumps({"id": old, "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}).encode(), J, "PUT")
     done[old] = new; json.dump(done, open(done_p, "w"), indent=1)
     print("바꿈:", old, "→", new, st["publishAt"])
+for new, th in thumbs:
+    ok = wait_ready(new, tok)
+    try:
+        call(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={new}", open(th, "rb").read(), {**H, "Content-Type": "image/jpeg"}, "POST")
+        print("썸네일 넣음", new, "" if ok else "(처리 확인 전이라 다시 넣어야 할 수 있음)")
+    except Exception as e: print("썸네일 실패", new, e)
