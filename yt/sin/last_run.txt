@@ -1,8 +1,2 @@
-mode=thumb exit=0 2026-12-27T09:51:47Z ac0dd62
-sin kN92yW3DGnY 성공
-sin yIKYARKrqNE 성공
-sin zG16icj_4_8 성공
-sin eE3xh7RNC40 성공
+mode=thumb exit=0 2026-12-29T08:54:59Z 787c260
 sin zia2fk2aOeQ 성공
-sin 65j5rLB8LBM 성공
-sin cnC01E0gqj4 성공
