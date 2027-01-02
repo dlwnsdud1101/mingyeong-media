@@ -1,7 +1,7 @@
-mode=upload exit=0 2026-12-30T11:41:52Z a5a8304
+mode=upload exit=0 2027-01-02T03:20:03Z 0de8557
 채널: 신을 철학하다
 올릴 것: 1
-올림: 5P4a8yTvtlk 2027-01-03T02:45:00Z 용서하면, 없던 일이 될까? | 쾅 닫힌 창문으로 생각해 보는 용서
+올림: aFYOM56DPak 2027-01-03T02:45:00Z 기적을 봤다는 말, 믿어도 될까? #shorts
   자막 올림
-  영상 처리: 5P4a8yTvtlk succeeded 61초
-  썸네일 넣음: 5P4a8yTvtlk 
+  영상 처리: aFYOM56DPak succeeded 40초
+  썸네일 넣음: aFYOM56DPak 
